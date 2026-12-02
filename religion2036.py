@@ -47,15 +47,20 @@ def share(rows, dim):
     return 100 * sum(r["w"] for r in kept if int(r[var]) in yes) / total, len(kept)
 
 
-def cohort_replacement(rows, base_year, target_year, dim, entrant_factor=ENTRANT_FACTOR):
+def cohort_replacement(rows, base_year, target_year, dim, entrant_factor=ENTRANT_FACTOR, min_n=MIN_N):
     """Each cohort keeps its base-wave level; only the population mix changes."""
     base = [r for r in rows if r["year"] == base_year]
     gap = target_year - base_year
     levels, last = {}, None
     for name, _, _ in COHORTS:
         value, n = share([r for r in base if cohort_of(r["born"]) == name], dim)
-        if n >= MIN_N:
+        if n >= min_n:
             last = value
+        elif last is None:                # oldest cohort: nobody older to borrow from
+            if n == 0:
+                raise ValueError(f"oldest cohort is empty in {base_year}")
+            last = value                  # use its own (noisy) value
+            print(f"warning: oldest cohort has only n={n} in {base_year}")
         levels[name] = last          # small or empty cohort: reuse the next older one
     mix = {name: 0.0 for name, _, _ in COHORTS}
     for r in base:
@@ -101,10 +106,12 @@ def forecast(rows, dim, tests):
     errs = [t for t in tests if t["dimension"] == dim and t["method"] == "cohort_replacement"]
     half = (sum(t["error"] ** 2 * 16 / (t["target"] - t["base"]) for t in errs) / len(errs)) ** 0.5
     sens = [cohort_replacement(rows, 2020, 2036, dim, f) for f in (0.5, 0.9)]
+    mn = [cohort_replacement(rows, 2020, 2036, dim, min_n=m) for m in (30, 50, 100, 150)]
     return dict(dimension=dim, actual_2020=round(share([r for r in rows if r["year"] == 2020], dim)[0], 1),
                 central_2036=round(central, 1), low=round(max(0, central - half), 1),
                 high=round(min(100, central + half), 1),
                 entrant_sensitivity=f"{min(sens):.1f}-{max(sens):.1f}",
+                min_n_sensitivity=f"{min(mn):.1f}-{max(mn):.1f}",
                 linear_trend_2036=round(linear_trend(WAVES, 2036, dim, rows), 1))
 
 

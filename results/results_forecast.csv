@@ -1,4 +1,4 @@
-dimension,actual_2020,central_2036,low,high,entrant_sensitivity,linear_trend_2036
-believing,59.5,56.7,52.2,61.1,56.4-57.0,74.3
-belonging,76.3,73.1,50.6,95.6,72.7-73.5,92.5
-practice,34.8,31.4,19.5,43.3,31.0-31.8,44.0
+dimension,actual_2020,central_2036,low,high,entrant_sensitivity,min_n_sensitivity,linear_trend_2036
+believing,59.5,56.7,52.2,61.1,56.4-57.0,56.7-56.7,74.3
+belonging,76.3,73.1,50.6,95.6,72.7-73.5,73.1-73.1,92.5
+practice,34.8,31.4,19.5,43.3,31.0-31.8,31.4-31.4,44.0
